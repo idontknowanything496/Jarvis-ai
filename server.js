@@ -10,6 +10,7 @@ app.use(express.json());
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
+// Gemini chat
 app.post("/chat", async (req, res) => {
   try {
     const model = genAI.getGenerativeModel({
@@ -21,6 +22,36 @@ app.post("/chat", async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "JARVIS connection error" });
+  }
+});
+
+// Fish Audio voice
+app.post("/speak", async (req, res) => {
+  try {
+    const response = await fetch("https://api.fish.audio/v1/tts", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.FISH_AUDIO_API_KEY}`,
+        "Content-Type": "application/json",
+        "model": "s3-pro-free"
+      },
+      body: JSON.stringify({
+        text: req.body.text,
+        format: "mp3"
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Fish Audio request failed");
+    }
+
+    const audio = Buffer.from(await response.arrayBuffer());
+
+    res.set("Content-Type", "audio/mpeg");
+    res.send(audio);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Fish Audio connection error" });
   }
 });
 
