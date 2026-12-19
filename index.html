@@ -111,6 +111,11 @@ async function sendMessage() {
     }
 
     reply.textContent = "JARVIS: " + data.reply;
+
+const speech = new SpeechSynthesisUtterance(data.reply);
+speech.rate = 1;
+speech.pitch = 0.9;
+speechSynthesis.speak(speech);
   } catch (error) {
     reply.textContent = "JARVIS: Connection failed. Try again.";
     console.error(error);
