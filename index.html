@@ -74,17 +74,49 @@ function speak() {
   speechSynthesis.speak(voice);
 }
 
-function sendMessage() {
+
+async function sendMessage() {
   const input = document.getElementById("userInput");
   const messages = document.getElementById("messages");
+  const message = input.value.trim();
 
-  if (!input.value.trim()) return;
+  if (!message) return;
 
-  messages.innerHTML += "<p>YOU: " + input.value.replace(/[&<>"']/g, "") + "</p>";
-  messages.innerHTML += "<p>JARVIS: My AI connection is not set up yet.</p>";
+  const userMessage = document.createElement("p");
+  userMessage.textContent = "YOU: " + message;
+  messages.appendChild(userMessage);
 
   input.value = "";
+
+  const reply = document.createElement("p");
+  reply.textContent = "JARVIS: Thinking...";
+  messages.appendChild(reply);
+
+  try {
+    const response = await fetch(
+      "https://jarvis-assistant-2026-edft.onrender.com/chat",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server error");
+    }
+
+    reply.textContent = "JARVIS: " + data.reply;
+  } catch (error) {
+    reply.textContent = "JARVIS: Connection failed. Try again.";
+    console.error(error);
+  }
 }
+
 </script>
 
 </body>
