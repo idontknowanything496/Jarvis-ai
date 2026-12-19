@@ -111,11 +111,25 @@ async function sendMessage() {
     }
 
     reply.textContent = "JARVIS: " + data.reply;
+const audioResponse = await fetch(
+  "https://jarvis-assistant-2026-edft.onrender.com/speak",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ text: data.reply })
+  }
+);
 
-const speech = new SpeechSynthesisUtterance(data.reply);
-speech.rate = 1;
-speech.pitch = 0.9;
-speechSynthesis.speak(speech);
+if (!audioResponse.ok) throw new Error("Voice failed");
+
+const audioBlob = await audioResponse.blob();
+const audioUrl = URL.createObjectURL(audioBlob);
+const audio = new Audio(audioUrl);
+audio.onended = () => URL.revokeObjectURL(audioUrl);
+await audio.play();
+
   } catch (error) {
     reply.textContent = "JARVIS: Connection failed. Try again.";
     console.error(error);
