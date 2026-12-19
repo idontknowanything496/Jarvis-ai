@@ -36,8 +36,10 @@ app.post("/speak", async (req, res) => {
         "model": "s3-pro-free"
       },
       body: JSON.stringify({
-        text: req.body.text,
-        format: "mp3"
+  text: req.body.text,
+  reference_id: process.env.FISH_AUDIO_VOICE_ID,
+  format: "mp3"
+})
       })
     });
 
