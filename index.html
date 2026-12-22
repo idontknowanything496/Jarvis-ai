@@ -4,67 +4,210 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b16">
 <title>J.A.R.V.I.S.</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background: #050b16;
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at center, #102747 0%, #050b16 65%);
   color: #00d9ff;
   font-family: Arial, sans-serif;
   text-align: center;
-  padding: 25px;
+  padding: 25px 15px;
 }
 
 h1 {
-  letter-spacing: 8px;
-  font-size: 42px;
+  font-size: clamp(32px, 7vw, 55px);
+  letter-spacing: 9px;
+  margin-bottom: 5px;
+  text-shadow: 0 0 20px #00d9ff;
+}
+
+.subtitle {
+  color: #719eb5;
+  letter-spacing: 3px;
+  font-size: 11px;
+}
+
+.status {
+  margin: 25px auto;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: #00ffb3;
+}
+
+.status::before {
+  content: "● ";
+  text-shadow: 0 0 12px #00ffb3;
 }
 
 .circle {
-  width: 160px;
-  height: 160px;
-  border: 3px solid #00d9ff;
+  width: 180px;
+  height: 180px;
+  border: 2px solid #00d9ff;
   border-radius: 50%;
   margin: 35px auto;
-  box-shadow: 0 0 35px #00d9ff;
-  animation: pulse 2s infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 0 25px #00d9ff,
+              inset 0 0 25px #007da0;
+  animation: pulse 3s infinite;
+}
+
+.circle::before,
+.circle::after {
+  content: "";
+  position: absolute;
+  border: 1px solid #008dbb;
+  border-radius: 50%;
+}
+
+.circle::before {
+  inset: 12px;
+}
+
+.circle::after {
+  inset: 25px;
+}
+
+.core {
+  width: 45px;
+  height: 45px;
+  background: #00d9ff;
+  border-radius: 50%;
+  box-shadow: 0 0 30px #00d9ff;
 }
 
 @keyframes pulse {
-  50% { box-shadow: 0 0 70px #00d9ff; }
+  50% {
+    box-shadow: 0 0 65px #00d9ff,
+                inset 0 0 35px #007da0;
+  }
 }
 
 button, input {
-  background: #071426;
-  color: #00d9ff;
-  border: 1px solid #00d9ff;
-  padding: 12px;
-  border-radius: 8px;
-  margin: 5px;
+  font: inherit;
 }
 
 button {
+  background: #071b30;
+  color: #00d9ff;
+  border: 1px solid #00d9ff;
+  padding: 13px 18px;
+  border-radius: 8px;
+  margin: 5px;
   cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #00334c;
+  box-shadow: 0 0 15px #00d9ff;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+#activate {
+  letter-spacing: 2px;
+  padding: 15px 28px;
 }
 
 #chat {
-  max-width: 500px;
-  margin: 25px auto;
-  border: 1px solid #00d9ff;
-  padding: 15px;
-  border-radius: 10px;
+  max-width: 650px;
+  width: 100%;
+  margin: 40px auto;
+  background: rgba(5, 17, 32, 0.88);
+  border: 1px solid #007da0;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 0 25px rgba(0,217,255,0.12);
+  text-align: left;
+}
+
+#chat h2 {
+  text-align: center;
+  letter-spacing: 4px;
+  font-size: 18px;
 }
 
 #messages {
-  min-height: 100px;
+  min-height: 160px;
   max-height: 350px;
   overflow-y: auto;
-  text-align: left;
+  padding: 12px;
+  border: 1px solid #123b55;
+  border-radius: 8px;
+  background: #030a14;
   overflow-wrap: anywhere;
 }
 
+#messages p {
+  line-height: 1.6;
+  padding: 8px;
+  border-bottom: 1px solid #102b40;
+}
+
+.user {
+  color: #ffffff;
+}
+
+.jarvis {
+  color: #00d9ff;
+}
+
+.input-area {
+  display: flex;
+  gap: 7px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
 #userInput {
-  width: 65%;
+  flex: 1;
+  min-width: 130px;
+  background: #071426;
+  color: white;
+  border: 1px solid #007da0;
+  padding: 14px;
+  border-radius: 8px;
+  outline: none;
+}
+
+#userInput:focus {
+  border-color: #00d9ff;
+  box-shadow: 0 0 10px #007da0;
+}
+
+.footer {
+  color: #42677d;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 30px;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 10px;
+  }
+
+  #chat {
+    padding: 12px;
+  }
+
+  .input-area button {
+    flex: 1;
+  }
 }
 </style>
 </head>
@@ -72,32 +215,69 @@ button {
 <body>
 
 <h1>J.A.R.V.I.S.</h1>
-<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+<div class="subtitle">
+JUST A RATHER VERY INTELLIGENT SYSTEM
+</div>
 
-<div class="circle"></div>
-<h2>SYSTEM ONLINE</h2>
+<div class="status">SYSTEM ONLINE</div>
 
-<button onclick="speakGreeting()">ACTIVATE JARVIS</button>
+<div class="circle">
+  <div class="core"></div>
+</div>
+
+<button id="activate" onclick="speakGreeting()">
+  ACTIVATE JARVIS
+</button>
 
 <div id="chat">
-  <h2>JARVIS CHAT</h2>
+  <h2>COMMAND CENTER</h2>
 
   <div id="messages">
-    JARVIS: Good day, Sir. Systems online.
+    <p class="jarvis">
+      JARVIS: Good day, Sir. All systems operational.
+    </p>
   </div>
 
-  <input id="userInput" placeholder="Talk to JARVIS...">
-  <button onclick="sendMessage()">SEND</button>
-  <button onclick="startListening()">VOICE INPUT</button>
+  <div class="input-area">
+    <input
+      id="userInput"
+      placeholder="Enter your command..."
+      autocomplete="off"
+    >
+
+    <button onclick="sendMessage()">SEND</button>
+    <button onclick="startListening()">MIC</button>
+  </div>
+</div>
+
+<div class="footer">
+J.A.R.V.I.S. INTELLIGENCE SYSTEMS
 </div>
 
 <script>
-const SERVER = "https://jarvis-assistant-2026-edft.onrender.com";
+const SERVER =
+  "https://jarvis-assistant-2026-edft.onrender.com";
 
-const conversationId = "jarvis-" + Math.random().toString(36).slice(2);
+const conversationId =
+  "jarvis-" + Math.random().toString(36).slice(2);
+
+function addMessage(text, type) {
+  const messages = document.getElementById("messages");
+  const p = document.createElement("p");
+
+  p.className = type;
+  p.textContent = text;
+
+  messages.appendChild(p);
+  messages.scrollTop = messages.scrollHeight;
+
+  return p;
+}
 
 function speakGreeting() {
-  speakText("Good day, Sir. JARVIS systems are online. How may I assist you?");
+  speakText(
+    "Good day, Sir. JARVIS systems are online. How may I assist you?"
+  );
 }
 
 async function speakText(text) {
@@ -117,29 +297,28 @@ async function speakText(text) {
     const audio = new Audio(audioUrl);
 
     audio.onended = () => URL.revokeObjectURL(audioUrl);
+
     await audio.play();
 
   } catch (error) {
-    console.error(error);
+    console.error("Voice error:", error);
   }
 }
 
 async function sendMessage() {
   const input = document.getElementById("userInput");
-  const messages = document.getElementById("messages");
   const message = input.value.trim();
 
   if (!message) return;
 
-  const userMessage = document.createElement("p");
-  userMessage.textContent = "YOU: " + message;
-  messages.appendChild(userMessage);
+  addMessage("YOU: " + message, "user");
 
   input.value = "";
 
-  const reply = document.createElement("p");
-  reply.textContent = "JARVIS: Processing, Sir...";
-  messages.appendChild(reply);
+  const reply = addMessage(
+    "JARVIS: Processing, Sir...",
+    "jarvis"
+  );
 
   try {
     const response = await fetch(SERVER + "/chat", {
@@ -160,19 +339,24 @@ async function sendMessage() {
     }
 
     reply.textContent = "JARVIS: " + data.reply;
-    messages.scrollTop = messages.scrollHeight;
+
+    document.getElementById("messages").scrollTop =
+      document.getElementById("messages").scrollHeight;
 
     await speakText(data.reply);
 
   } catch (error) {
-    reply.textContent = "JARVIS: Connection failed. Please try again.";
+    reply.textContent =
+      "JARVIS: Connection failed. Please try again.";
+
     console.error(error);
   }
 }
 
 function startListening() {
   const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
     alert("Voice input is not supported in this browser.");
@@ -180,6 +364,7 @@ function startListening() {
   }
 
   const recognition = new SpeechRecognition();
+
   recognition.lang = "en-US";
   recognition.interimResults = false;
 
@@ -197,9 +382,10 @@ function startListening() {
   recognition.start();
 }
 
-document.getElementById("userInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") sendMessage();
-});
+document.getElementById("userInput")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") sendMessage();
+  });
 </script>
 
 </body>
