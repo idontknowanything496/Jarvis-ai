@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI</title>
+<title>J.A.R.V.I.S.</title>
+
 <style>
 body {
   background: #050b16;
@@ -13,7 +14,12 @@ body {
   text-align: center;
   padding: 25px;
 }
-h1 { letter-spacing: 8px; font-size: 42px; }
+
+h1 {
+  letter-spacing: 8px;
+  font-size: 42px;
+}
+
 .circle {
   width: 160px;
   height: 160px;
@@ -23,9 +29,11 @@ h1 { letter-spacing: 8px; font-size: 42px; }
   box-shadow: 0 0 35px #00d9ff;
   animation: pulse 2s infinite;
 }
+
 @keyframes pulse {
   50% { box-shadow: 0 0 70px #00d9ff; }
 }
+
 button, input {
   background: #071426;
   color: #00d9ff;
@@ -34,7 +42,11 @@ button, input {
   border-radius: 8px;
   margin: 5px;
 }
-button { cursor: pointer; }
+
+button {
+  cursor: pointer;
+}
+
 #chat {
   max-width: 500px;
   margin: 25px auto;
@@ -42,13 +54,21 @@ button { cursor: pointer; }
   padding: 15px;
   border-radius: 10px;
 }
+
 #messages {
   min-height: 100px;
+  max-height: 350px;
+  overflow-y: auto;
   text-align: left;
   overflow-wrap: anywhere;
 }
+
+#userInput {
+  width: 65%;
+}
 </style>
 </head>
+
 <body>
 
 <h1>J.A.R.V.I.S.</h1>
@@ -57,23 +77,52 @@ button { cursor: pointer; }
 <div class="circle"></div>
 <h2>SYSTEM ONLINE</h2>
 
-<button onclick="speak()">ACTIVATE JARVIS</button>
+<button onclick="speakGreeting()">ACTIVATE JARVIS</button>
 
 <div id="chat">
   <h2>JARVIS CHAT</h2>
-  <div id="messages">JARVIS: Chat system initialized.</div>
+
+  <div id="messages">
+    JARVIS: Good day, Sir. Systems online.
+  </div>
+
   <input id="userInput" placeholder="Talk to JARVIS...">
   <button onclick="sendMessage()">SEND</button>
+  <button onclick="startListening()">VOICE INPUT</button>
 </div>
 
 <script>
-function speak() {
-  const voice = new SpeechSynthesisUtterance(
-    "Good day. JARVIS systems are online. How may I assist you?"
-  );
-  speechSynthesis.speak(voice);
+const SERVER = "https://jarvis-assistant-2026-edft.onrender.com";
+
+const conversationId = "jarvis-" + Math.random().toString(36).slice(2);
+
+function speakGreeting() {
+  speakText("Good day, Sir. JARVIS systems are online. How may I assist you?");
 }
 
+async function speakText(text) {
+  try {
+    const response = await fetch(SERVER + "/speak", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ text })
+    });
+
+    if (!response.ok) throw new Error("Voice failed");
+
+    const audioBlob = await response.blob();
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const audio = new Audio(audioUrl);
+
+    audio.onended = () => URL.revokeObjectURL(audioUrl);
+    await audio.play();
+
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 async function sendMessage() {
   const input = document.getElementById("userInput");
@@ -89,20 +138,20 @@ async function sendMessage() {
   input.value = "";
 
   const reply = document.createElement("p");
-  reply.textContent = "JARVIS: Thinking...";
+  reply.textContent = "JARVIS: Processing, Sir...";
   messages.appendChild(reply);
 
   try {
-    const response = await fetch(
-      "https://jarvis-assistant-2026-edft.onrender.com/chat",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ message })
-      }
-    );
+    const response = await fetch(SERVER + "/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message,
+        conversationId
+      })
+    });
 
     const data = await response.json();
 
@@ -111,31 +160,46 @@ async function sendMessage() {
     }
 
     reply.textContent = "JARVIS: " + data.reply;
-const audioResponse = await fetch(
-  "https://jarvis-assistant-2026-edft.onrender.com/speak",
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ text: data.reply })
-  }
-);
+    messages.scrollTop = messages.scrollHeight;
 
-if (!audioResponse.ok) throw new Error("Voice failed");
-
-const audioBlob = await audioResponse.blob();
-const audioUrl = URL.createObjectURL(audioBlob);
-const audio = new Audio(audioUrl);
-audio.onended = () => URL.revokeObjectURL(audioUrl);
-await audio.play();
+    await speakText(data.reply);
 
   } catch (error) {
-    reply.textContent = "JARVIS: Connection failed. Try again.";
+    reply.textContent = "JARVIS: Connection failed. Please try again.";
     console.error(error);
   }
 }
 
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported in this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    document.getElementById("userInput").value =
+      event.results[0][0].transcript;
+
+    sendMessage();
+  };
+
+  recognition.onerror = event => {
+    console.error("Voice input error:", event.error);
+  };
+
+  recognition.start();
+}
+
+document.getElementById("userInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") sendMessage();
+});
 </script>
 
 </body>
