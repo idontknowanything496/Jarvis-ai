@@ -353,6 +353,9 @@ async function sendMessage() {
   }
 }
 
+let recognition;
+let isListening = false;
+
 function startListening() {
   const SpeechRecognition =
     window.SpeechRecognition ||
@@ -363,17 +366,52 @@ function startListening() {
     return;
   }
 
-  const recognition = new SpeechRecognition();
+  if (isListening) {
+    recognition.stop();
+    return;
+  }
+
+  recognition = new SpeechRecognition();
 
   recognition.lang = "en-US";
   recognition.interimResults = false;
+  recognition.continuous = false;
+  recognition.maxAlternatives = 1;
 
-  recognition.onresult = event => {
-    document.getElementById("userInput").value =
-      event.results[0][0].transcript;
+  isListening = true;
 
-    sendMessage();
+  recognition.onstart = () => {
+    console.log("JARVIS is listening...");
   };
+
+  recognition.onresult = async event => {
+    const transcript =
+      event.results[0][0].transcript.trim();
+
+    if (!transcript) return;
+
+    document.getElementById("userInput").value =
+      transcript;
+
+    await sendMessage();
+  };
+
+  recognition.onerror = event => {
+    console.error("Voice input error:", event.error);
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    console.log("Voice recognition ended.");
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    isListening = false;
+    console.error("Could not start microphone:", error);
+  }
+}
 
   recognition.onerror = event => {
     console.error("Voice input error:", event.error);
